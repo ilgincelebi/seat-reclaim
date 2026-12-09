@@ -1,28 +1,30 @@
 # Product Note — Decision Log
 
 ## Maya's problem
-Maya can't tell which of her 1,400 AI seats are actually being used, so she can't credibly cut costs before renewal.
+Maya can't tell which of her 1,400 AI seats are genuinely used, so she can't credibly cut costs before renewal.
 
 ## What she needs
-A short, trustworthy list of seats worth taking back, and a quick way to act on each one.
+A short, trustworthy list of seats worth acting on, and a fast way to act on each one.
 
 ## What success looks like
-She finds and acts on at least one real idle seat in under 15 minutes, without needing to ask anyone else first.
+She reviews her seat list and takes at least one real action (reclaim/nudge/keep) in under 15 minutes, without asking anyone else first.
 
 ## What "unused" means
-(to be filled in once decided)
+Bucketed by `active_days_last_21`: 0 active days = unused, 1–3 = barely used, 4+ = active.
 
 ## What I built
-(to be filled in as built)
+Phase 1: `seats`/`actions` tables (with `active_days_last_21` and `on_leave` added), 50 seeded seats, a pure `classifySeat` rule with caveat flags, and 11 passing tests (unit + a real-Supabase fetch).
 
 ## What I left out
-(to be filled in as cut)
+Scaling the 21-day activity window by actual leave dates (would need leave start/end dates, not just a flag, plus ratio-based rule logic) — deferred.
+A "stale nudge" re-evaluation rule (re-checking a seat after it was nudged) — deferred, since it depends on action history, not just usage data.
 
 ## How I measure success
 (to be filled in once decided)
 
 ## Assumptions
-(to be filled in as made)
+New joiners (assigned in the last 21 days) and on-leave seats are still bucketed by the same rule, just shown with a UI caveat — not excluded.
+"Rare but important" usage (e.g. used rarely but at critical moments) can't be detected from usage data alone, so it isn't handled by any rule.
 
 ## Persona changes
 (to be filled in if Maya is adjusted)
