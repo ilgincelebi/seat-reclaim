@@ -58,12 +58,20 @@ Four phases. Each is planned in full, the entry below filled in, and only then e
 
 ---
 
-## Phase 4 — Shipping: empty, loading, error moments *(to be detailed further before this phase starts)*
+## Phase 4 — Shipping: empty, loading, error moments
 
-**Context**: Consumer-grade + production-ready bar: graceful empty/loading/error states, mobile pass, no committed secrets, a live link or recording.
+**Context**: Consumer-grade + production-ready bar: graceful empty/loading/error states, a real mobile check (still outstanding from Phases 2–3), no committed secrets, a live link. Decided this session: deploy to Vercel (project already linked; needs a one-time connector re-auth first).
 
-**Task (sketch)**: Build an empty state (nothing unused), a loading state, and a friendly error state (no stack traces). Final mobile + copy pass. Confirm `.env.local` stays untracked. Deploy (Vercel already linked) or record a walkthrough. Update README with run instructions. Finalize `product_note.md`.
+**Task**:
+- `app/loading.tsx`: a simple skeleton/placeholder shown while the page's Supabase fetch is in flight (currently blank, since the route is fully dynamic).
+- `app/error.tsx`: a Next.js error boundary — friendly plain-language message, a "try again" action, **never** the raw error message or a stack trace (the data-layer functions currently `throw new Error(error.message)`, which is fine server-side but must not be rendered to the client as-is).
+- Empty state: the idle list already handles zero idle seats; double-check the vendor chart and all three collapsed groups still read as intentional (not broken) when any one of them is empty.
+- Mobile + copy pass: actually open the deployed/local app on a real phone (or device emulation) this time — the outstanding gap from Phases 2–3 — and tidy any copy that reads awkwardly.
+- Confirm `.env.local` stays untracked (standing check, as every phase).
+- Re-authorize the Vercel connector for this team's scope (user approves a one-time link), then deploy.
+- Update `README.md` (still the default create-next-app one) with a real description and run instructions (env var *names* only, never values): install, `npm run dev`, `npm test`, `npm run build`.
+- Finalize `product_note.md`: review every heading for completeness (notably "Persona changes," currently empty — confirm that's correct, not an oversight).
 
-**Constraints**: No secrets in repo. Errors shown in plain language, never a raw stack trace. Must work on a phone.
+**Constraints**: No secrets in repo or rendered to the client. Errors shown in plain language, never a raw stack trace. Must work on a phone.
 
-**Done check**: An empty-seats state and a forced-error state both look intentional, not broken. `git status` has no `.env.local`. The app is live at a URL or captured in a recording.
+**Done check**: An empty-seats state and a forced-error state both look intentional, not broken, on a real phone-width screen. `git status` has no `.env.local`. The app is live at a Vercel URL.

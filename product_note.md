@@ -16,6 +16,7 @@ Bucketed by `active_days_last_21`: 0 active days = unused, 1–3 = barely used, 
 Phase 1: `seats`/`actions` tables (with `active_days_last_21` and `on_leave` added), 50 seeded seats, a pure `classifySeat` rule with caveat flags, and 11 passing tests (unit + a real-Supabase fetch).
 Phase 2: main screen leads with a £ at risk total, unused/barely_used seats sorted by cost descending, active seats and new-joiner/on-leave seats each collapsed into their own expandable line, and a per-vendor horizontal stacked chart (5 mutually-exclusive categories with counts) between the summary and the list. Responsive from mobile up to desktop.
 Phase 3: reclaim/nudge/keep buttons on each idle seat, written to the `actions` table via a server action with a server-side guard (only unused/barely_used seats are actionable). Reclaimed/kept seats move to a "Resolved" group and drop out of the £-at-risk total; a nudge leaves the seat at risk but tags it "Nudged". Verified end-to-end against the real database (£ total recalculated correctly after a reclaim).
+Phase 4: loading skeleton and a friendly error boundary (no stack traces shown), README rewritten with real run instructions, and deployed — turned out Vercel's GitHub integration had already been auto-deploying every push; live at https://seat-reclaim.vercel.app.
 
 ## What I left out
 Scaling the 21-day activity window by actual leave dates (would need leave start/end dates, not just a flag, plus ratio-based rule logic) — deferred.
@@ -30,4 +31,4 @@ New joiners (assigned in the last 21 days) and on-leave seats are their own cate
 `cost_per_month` is displayed in GBP (£) — seed values are used as-is, with no real currency conversion.
 
 ## Persona changes
-(to be filled in if Maya is adjusted)
+None — Maya's problem, needs, and situation (above) were used as described in the brief throughout.

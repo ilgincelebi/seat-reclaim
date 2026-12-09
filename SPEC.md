@@ -24,19 +24,18 @@
   - Scaling the 21-day activity window by actual leave dates (would need leave start/end dates, not just a flag, plus ratio-based rule logic).
   - A "stale nudge" re-evaluation rule (re-checking a seat after it was nudged) — depends on action history, not just usage data.
   - "Rare but important" usage detection — not derivable from the data we have.
-- **Open / not yet decided**:
-  - **How success is measured** (`product_note.md` → "How I measure success") is still a placeholder — the brief wants a measurable metric beyond usage counts, not yet defined.
-  - Row Level Security is disabled on `seats`/`actions` in Supabase (flagged by Supabase's own advisor during Phase 1) — not fixed, by design, since fixing it without policies would lock the app out and there's no auth yet to scope policies to.
-  - The chart/list/two collapsed groups together are more than one focal point — acceptable so far, but worth watching against the brief's "clear in 10 seconds" bar as phases are added.
-  - No real phone has actually looked at this yet — responsive CSS + a dev-server check only.
-  - `prompts/` currently holds only an unrelated trivial session log, not this session's actual prompts/decisions — the brief's submission needs real prompt capture.
+- **Resolved since**: success metric decided (£ reclaimed/mo, seats reclaimed, nudges sent — in `product_note.md`); RLS enabled with no policies (default-deny, costs nothing since the app only uses the service-role key); deployed — Vercel's GitHub integration was already auto-deploying on push, live at https://seat-reclaim.vercel.app.
+- **Still open**:
+  - No real phone has looked at this. I tried to verify via the Chrome browser tool in this environment, but its window-resize tool didn't actually change the viewport (confirmed stuck at 1680px via JS even after resizing) — I stopped rather than keep burning time on it (rule 6). **You should check the live link on an actual phone before calling this done.**
+  - `prompts/` still holds only an unrelated trivial session log — you said you'd send this session's real prompts for me to add; none received yet.
+  - The chart/list/three collapsed groups together are more than one focal point — acceptable so far, but worth a last look against the brief's "clear in 10 seconds" bar.
 - **Data shape**:
   ```
   seats:   id, person, team, vendor (Claude / OpenAI / Copilot), plan, assigned_on,
            last_active, active_days_last_21, on_leave, cost_per_month
   actions: seat_id, action (reclaim / nudge / keep), note, taken_at
   ```
-- **Current repo state**: Phases 1–2 built and pushed — `seats`/`actions` tables seeded (50 rows), `classifySeat`/`getDisplayCategory` rules with 18 passing tests, main screen (£ at risk, vendor chart, idle list, two collapsed groups) live on `localhost:3000`. No `actions` have been written yet (Phase 3). Not deployed to Vercel yet; README still the default create-next-app one (both Phase 4).
+- **Current repo state**: Phases 1–4 built. Reclaim/nudge/keep actions persist to Supabase with a server-side guard; loading/error states added; README rewritten; live at https://seat-reclaim.vercel.app.
 
 ## Build plan
 Full phase-by-phase detail (context, task, constraints, done check per phase) lives in `BUILD_PLAN.md`. Four phases, approved one at a time:
