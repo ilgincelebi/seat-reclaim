@@ -14,7 +14,7 @@ People on leave and new joiners are excluded from these buckets entirely — the
 Why 21 days: a month is the billing rhythm, but 21 days is a full month of business days, so it captures real work patterns without being fooled by a long weekend.
 
 ## What we built
-- A summary card first: money at risk from X unused accounts; below it reclaimed counts and bucket sizes (unused X, barely used Y) in smaller text; then the account list.
+- A summary card first: money at risk in £ from X unused accounts; below it reclaimed counts and bucket sizes (unused X, barely used Y) in smaller text; then the account list.
 - Actions per seat: **Nudge** (available for unused or barely used seats), **Keep**, and **Reclaim**. A nudged seat moves to "ready to reclaim" showing days since nudge — so Maya never yanks a seat without warning the person first.
 
 ## What's scoped out (deferred)
@@ -28,9 +28,16 @@ Why 21 days: a month is the billing rhythm, but 21 days is a full month of busin
 - Animations, logos, pixel polish
 
 ## How we'd know it helped
-- Dollars reclaimed in the first renewal cycle.
+- £ reclaimed in the first renewal cycle.
 - Percentage of flagged seats acted on (nudged, reclaimed, or kept) within Maya's weekly 15 minutes.
 - Nudge-to-reclaim conversion: how many nudged seats go quiet vs. come back to life.
+
+## Decision log
+- 2026-12-09 (Slice 1 — Frame): "Unused" = 0 active days in last 21 days; barely used = 1-3; active = 4+. On-leave and new joiners excluded from buckets.
+- 2026-12-09 (Slice 1 — Frame): First view = summary card with money at risk in £ from X unused accounts, then reclaimed/bucket counts in smaller text, then account list.
+- 2026-12-09 (Slice 1 — Frame): Actions = Nudge (unused or barely used), Keep, Reclaim. Nudged seat moves to "ready to reclaim" showing days since nudge. Rationale: never reclaim without warning first.
+- 2026-12-09 (Slice 1 — Frame): Deferred (scoped out): stale nudges, team-based medians, leave-day scaling of the 21-day window, auth, real integrations, email sending, billing, admin screens, polish.
+- 2026-12-09 (Session rules): No separate decision-log file — decisions live here in the product note. No commits without explicit approval first. Currency is GBP.
 
 ## What we'd do next
 - Stale-nudge handling and auto-escalation

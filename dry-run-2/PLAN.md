@@ -49,7 +49,7 @@ We will build Seat Reclaim in time-boxed phases, following the suggested rhythm 
 - **Tests**: None; we will do a final review of the submitted items.
 
 ## Notes
-- We will commit after each phase (named as the slice: frame, spec, build, ship, submit).
-- We will keep a decision log in product_update.md.
+- We will commit after each phase (named as the slice: frame, spec, build, ship, submit), only after explicit user approval.
+- The decision log lives in product_note.md.
 - We are working in the dry-run-2 folder on the dry-run-2 branch.
 - Before starting Phase 3, we will clear Supabase and start from scratch (replace old tables) and ensure we are deploying to the same Vercel project.

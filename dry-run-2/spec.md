@@ -1,5 +1,14 @@
 # Seat Reclaim Spec
 
+## Working Session Rules
+- No keys or secrets in the chat, ever.
+- Responsive, mobile-first design throughout.
+- Decision log lives inside product_note.md (no separate file).
+- No git commits without the user's explicit approval first.
+- Plan phase by phase; do not start the next phase before approval.
+- Currency is GBP (£).
+- If a suggestion won't fit a ~45 minute build slice, defer it and say so.
+
 ## Problem Statement
 “I’m paying for 1,400 AI licenses and I’d bet a third of them haven’t been touched in a month. Just tell me whose, and what to do about it.”
 

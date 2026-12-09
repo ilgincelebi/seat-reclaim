@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dry-run-2 session
+CS2 for Product Managers 2.html
+prompts/
