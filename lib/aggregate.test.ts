@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { getDisplayCategory, getMoneyAtRisk, getVendorBreakdown, sortForDisplay } from './aggregate';
-import type { Seat, SeatClassification } from './seats';
+import { getActionSummary, getDisplayCategory, getMoneyAtRisk, getVendorBreakdown, isResolved, sortForDisplay } from './aggregate';
+import type { ActionType, Seat, SeatClassification } from './seats';
 import type { SeatWithClassification } from './getSeats';
 
-function seat(overrides: Partial<Seat> & { isNewJoiner?: boolean; isOnLeave?: boolean }): SeatWithClassification {
-  const { isNewJoiner = false, isOnLeave, ...seatOverrides } = overrides;
+function seat(
+  overrides: Partial<Seat> & { isNewJoiner?: boolean; isOnLeave?: boolean; latestAction?: ActionType },
+): SeatWithClassification {
+  const { isNewJoiner = false, isOnLeave, latestAction, ...seatOverrides } = overrides;
   const base: Seat = {
     id: 'id',
     person: 'Person',
@@ -25,7 +27,7 @@ function seat(overrides: Partial<Seat> & { isNewJoiner?: boolean; isOnLeave?: bo
     isNewJoiner,
     isOnLeave: isOnLeave ?? base.on_leave,
   };
-  return { seat: base, classification };
+  return { seat: base, classification, latestAction };
 }
 
 describe('getDisplayCategory', () => {
@@ -46,6 +48,15 @@ describe('getDisplayCategory', () => {
   });
 });
 
+describe('isResolved', () => {
+  it('is resolved once reclaimed or kept, but not after a nudge or no action', () => {
+    expect(isResolved(seat({ latestAction: 'reclaim' }))).toBe(true);
+    expect(isResolved(seat({ latestAction: 'keep' }))).toBe(true);
+    expect(isResolved(seat({ latestAction: 'nudge' }))).toBe(false);
+    expect(isResolved(seat({}))).toBe(false);
+  });
+});
+
 describe('getMoneyAtRisk', () => {
   it('sums cost across unused + barely_used only, excluding new joiners and on-leave seats', () => {
     const rows = [
@@ -56,6 +67,28 @@ describe('getMoneyAtRisk', () => {
       seat({ active_days_last_21: 0, cost_per_month: 999, isOnLeave: true }),
     ];
     expect(getMoneyAtRisk(rows)).toEqual({ totalCost: 50, count: 2 });
+  });
+
+  it('excludes resolved seats (reclaimed/kept) but still counts a nudged seat', () => {
+    const rows = [
+      seat({ active_days_last_21: 0, cost_per_month: 30, latestAction: 'reclaim' }),
+      seat({ active_days_last_21: 0, cost_per_month: 40, latestAction: 'keep' }),
+      seat({ active_days_last_21: 0, cost_per_month: 50, latestAction: 'nudge' }),
+    ];
+    expect(getMoneyAtRisk(rows)).toEqual({ totalCost: 50, count: 1 });
+  });
+});
+
+describe('getActionSummary', () => {
+  it('reports money reclaimed, seats reclaimed, and nudges sent from latest actions', () => {
+    const rows = [
+      seat({ cost_per_month: 20, latestAction: 'reclaim' }),
+      seat({ cost_per_month: 30, latestAction: 'reclaim' }),
+      seat({ cost_per_month: 40, latestAction: 'nudge' }),
+      seat({ cost_per_month: 50, latestAction: 'keep' }),
+      seat({ cost_per_month: 60 }),
+    ];
+    expect(getActionSummary(rows)).toEqual({ moneyReclaimedPerMonth: 50, seatsReclaimed: 2, nudgesSent: 1 });
   });
 });
 
@@ -88,5 +121,17 @@ describe('sortForDisplay', () => {
     expect(idle.map((r) => r.seat.person)).toEqual(['Pricey unused', 'Cheap unused']);
     expect(active.map((r) => r.seat.person)).toEqual(['Heavy user']);
     expect(noActionYet.map((r) => r.seat.person).sort()).toEqual(['New joiner', 'On leave']);
+  });
+
+  it('moves reclaimed/kept seats into resolved, but keeps a nudged seat in idle', () => {
+    const rows = [
+      seat({ person: 'Reclaimed', active_days_last_21: 0, latestAction: 'reclaim' }),
+      seat({ person: 'Kept', active_days_last_21: 0, latestAction: 'keep' }),
+      seat({ person: 'Nudged', active_days_last_21: 0, latestAction: 'nudge' }),
+      seat({ person: 'Untouched', active_days_last_21: 0 }),
+    ];
+    const { idle, resolved } = sortForDisplay(rows);
+    expect(idle.map((r) => r.seat.person).sort()).toEqual(['Nudged', 'Untouched']);
+    expect(resolved.map((r) => r.seat.person).sort()).toEqual(['Kept', 'Reclaimed']);
   });
 });

@@ -2,6 +2,7 @@ import { getSeatsWithClassification } from '@/lib/getSeats';
 import { getMoneyAtRisk, getVendorBreakdown, sortForDisplay } from '@/lib/aggregate';
 import { VendorBreakdown } from '@/components/VendorBreakdown';
 import { ActiveSeatsToggle } from '@/components/ActiveSeatsToggle';
+import { SeatActionForm } from '@/components/SeatActionForm';
 
 export const instant = false;
 
@@ -9,7 +10,7 @@ export default async function Home() {
   const rows = await getSeatsWithClassification();
   const { totalCost, count } = getMoneyAtRisk(rows);
   const vendorBreakdown = getVendorBreakdown(rows);
-  const { idle, active, noActionYet } = sortForDisplay(rows);
+  const { idle, active, noActionYet, resolved } = sortForDisplay(rows);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8 sm:max-w-2xl sm:px-8">
@@ -28,7 +29,7 @@ export default async function Home() {
         {idle.length === 0 ? (
           <p className="text-center text-sm text-[var(--text-secondary)] sm:col-span-2">No idle seats right now.</p>
         ) : (
-          idle.map(({ seat, classification }) => {
+          idle.map(({ seat, classification, latestAction }) => {
             const isUnused = classification.bucket === 'unused';
             return (
               <article key={seat.id} className="rounded-lg border border-[var(--text-secondary)]/20 p-3">
@@ -44,21 +45,33 @@ export default async function Home() {
                     <span className="text-[var(--text-secondary)]">/mo</span>
                   </p>
                 </div>
-                <span
-                  className="mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
-                  style={{
-                    background: isUnused ? 'var(--status-critical)' : 'var(--status-warning)',
-                    color: isUnused ? '#ffffff' : 'var(--status-label-on-warning)',
-                  }}
-                >
-                  {isUnused ? 'Unused' : 'Barely used'}
-                </span>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className="inline-block rounded-full px-2 py-0.5 font-medium"
+                    style={{
+                      background: isUnused ? 'var(--status-critical)' : 'var(--status-warning)',
+                      color: isUnused ? '#ffffff' : 'var(--status-label-on-warning)',
+                    }}
+                  >
+                    {isUnused ? 'Unused' : 'Barely used'}
+                  </span>
+                  {latestAction === 'nudge' && (
+                    <span className="rounded-full border border-[var(--text-secondary)]/30 px-2 py-0.5 text-[var(--text-secondary)]">
+                      Nudged
+                    </span>
+                  )}
+                </div>
+                <SeatActionForm seatId={seat.id} />
               </article>
             );
           })
         )}
       </section>
 
+      <ActiveSeatsToggle
+        seats={resolved}
+        summary={`${resolved.length} seat${resolved.length === 1 ? '' : 's'} resolved (reclaimed or kept)`}
+      />
       <ActiveSeatsToggle
         seats={active}
         summary={`${active.length} other seat${active.length === 1 ? '' : 's'} look${active.length === 1 ? 's' : ''} fine`}
