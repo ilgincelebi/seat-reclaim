@@ -1,69 +1,72 @@
-import Image from "next/image";
+import { getSeatsWithClassification } from '@/lib/getSeats';
+import { getMoneyAtRisk, getVendorBreakdown, sortForDisplay } from '@/lib/aggregate';
+import { VendorBreakdown } from '@/components/VendorBreakdown';
+import { ActiveSeatsToggle } from '@/components/ActiveSeatsToggle';
 
-export default function Home() {
+export const instant = false;
+
+export default async function Home() {
+  const rows = await getSeatsWithClassification();
+  const { totalCost, count } = getMoneyAtRisk(rows);
+  const vendorBreakdown = getVendorBreakdown(rows);
+  const { idle, active, noActionYet } = sortForDisplay(rows);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-8 sm:max-w-2xl sm:px-8">
+      <header className="text-center">
+        <p className="text-sm text-[var(--text-secondary)]">At risk this month</p>
+        <p className="text-5xl font-semibold tracking-tight">
+          £{totalCost.toLocaleString()}
+          <span className="text-lg font-normal text-[var(--text-secondary)]">/mo</span>
+        </p>
+        <p className="text-sm text-[var(--text-secondary)]">across {count} idle seat{count === 1 ? '' : 's'}</p>
+      </header>
+
+      <VendorBreakdown data={vendorBreakdown} />
+
+      <section aria-label="Seats needing a decision" className="flex flex-col gap-3 sm:grid sm:grid-cols-2 sm:gap-3">
+        {idle.length === 0 ? (
+          <p className="text-center text-sm text-[var(--text-secondary)] sm:col-span-2">No idle seats right now.</p>
+        ) : (
+          idle.map(({ seat, classification }) => {
+            const isUnused = classification.bucket === 'unused';
+            return (
+              <article key={seat.id} className="rounded-lg border border-[var(--text-secondary)]/20 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-medium">{seat.person}</p>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      {seat.team} &middot; {seat.vendor} {seat.plan}
+                    </p>
+                  </div>
+                  <p className="whitespace-nowrap text-right font-medium">
+                    £{seat.cost_per_month}
+                    <span className="text-[var(--text-secondary)]">/mo</span>
+                  </p>
+                </div>
+                <span
+                  className="mt-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
+                  style={{
+                    background: isUnused ? 'var(--status-critical)' : 'var(--status-warning)',
+                    color: isUnused ? '#ffffff' : 'var(--status-label-on-warning)',
+                  }}
+                >
+                  {isUnused ? 'Unused' : 'Barely used'}
+                </span>
+              </article>
+            );
+          })
+        )}
+      </section>
+
+      <ActiveSeatsToggle
+        seats={active}
+        summary={`${active.length} other seat${active.length === 1 ? '' : 's'} look${active.length === 1 ? 's' : ''} fine`}
+      />
+      <ActiveSeatsToggle
+        seats={noActionYet}
+        summary={`${noActionYet.length} new joiner / on-leave seat${noActionYet.length === 1 ? '' : 's'} — no action yet`}
+      />
+    </main>
   );
 }

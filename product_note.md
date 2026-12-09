@@ -14,6 +14,7 @@ Bucketed by `active_days_last_21`: 0 active days = unused, 1–3 = barely used, 
 
 ## What I built
 Phase 1: `seats`/`actions` tables (with `active_days_last_21` and `on_leave` added), 50 seeded seats, a pure `classifySeat` rule with caveat flags, and 11 passing tests (unit + a real-Supabase fetch).
+Phase 2: main screen leads with a £ at risk total, unused/barely_used seats sorted by cost descending, active seats and new-joiner/on-leave seats each collapsed into their own expandable line, and a per-vendor horizontal stacked chart (5 mutually-exclusive categories with counts) between the summary and the list. Responsive from mobile up to desktop.
 
 ## What I left out
 Scaling the 21-day activity window by actual leave dates (would need leave start/end dates, not just a flag, plus ratio-based rule logic) — deferred.
@@ -23,8 +24,9 @@ A "stale nudge" re-evaluation rule (re-checking a seat after it was nudged) — 
 (to be filled in once decided)
 
 ## Assumptions
-New joiners (assigned in the last 21 days) and on-leave seats are still bucketed by the same rule, just shown with a UI caveat — not excluded.
+New joiners (assigned in the last 21 days) and on-leave seats are their own category, not folded into unused/barely_used/active — no action is taken against them in this first version, so they're excluded from the £-at-risk total and the actionable list, and shown only as their own group.
 "Rare but important" usage (e.g. used rarely but at critical moments) can't be detected from usage data alone, so it isn't handled by any rule.
+`cost_per_month` is displayed in GBP (£) — seed values are used as-is, with no real currency conversion.
 
 ## Persona changes
 (to be filled in if Maya is adjusted)

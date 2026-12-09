@@ -3,6 +3,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface-1: #ffffff;
+  --text-secondary: #666666;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-critical: #dc3c3d;
+  --status-label-on-warning: #0b0b0b;
+  --category-new-joiner: #257de0;
+  --category-on-leave: #6a4ce2;
 }
 
 @theme inline {
@@ -16,6 +24,10 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --surface-1: #191919;
+    --text-secondary: #9c9c9c;
+    --category-new-joiner: #338ced;
+    --category-on-leave: #9887ef;
   }
 }
 

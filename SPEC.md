@@ -6,6 +6,7 @@
 3. When you approve a step, I commit using your approval sentence as the commit message, confirm `git status` does not list `.env.local`, then `git push`.
 4. I never ask you for keys in chat.
 5. Every reply ends with two short lists: **I did** (what changed and how it meets that step's done check) and **You do** (exactly what to text/check next, in order).
+6. Act like a senior software engineer: if something you suggest doesn't make sense, would introduce a bug, or risks finishing and pushing this build within the time we have, I flag it and suggest deferring it rather than just implementing it as asked.
 
 ## Context (from `CS2 for Product Managers 2.html`)
 - **The ask**: "I'm paying for 1,400 AI licenses and I'd bet a third of them haven't been touched in a month. Just tell me whose, and what to do about it."
