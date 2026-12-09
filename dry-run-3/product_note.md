@@ -58,7 +58,14 @@ All gaps from the double-check are now decided — see the decision log below.
 
 ## What we built
 
-(Updated per slice.)
+All 3 slices, live at https://seat-reclaim.vercel.app (works logged-out/incognito,
+mobile-first):
+1. Data + rule: Supabase seats/actions tables replaced and seeded (50 seats),
+   21-day activity rule in code with tests.
+2. Main screen: money-at-risk stat, 3 following stats, to-review, nudged,
+   reclaimed and active (collapsed) tables, vendor stacked bar.
+3. Actions: nudge / reclaim (optional note) validated server-side and saved to
+   the Supabase actions table; every action survives refresh.
 
 ## What we left out
 
