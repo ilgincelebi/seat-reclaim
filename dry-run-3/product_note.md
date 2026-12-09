@@ -81,7 +81,41 @@ No other success metrics.
 
 ## What we'd do next
 
-(Filled in at wrap up.)
+- Replace the seed snapshot with real vendor activity on a rolling 21-day window.
+- Send the nudge for real (email/message) instead of only recording it.
+- Add a manager-approval step before a reclaim goes through.
+- Show the renewal saving over the remaining contract term, not just per month.
+
+## Publish checks and states (2026-12-09)
+
+States:
+- Empty state: zero counted unused seats shows £0 money at risk plus
+  "No unused seats right now" in the to-review area; barely used seats are still
+  shown. Nudged/reclaimed tables show "No one nudged yet." / "No seats reclaimed
+  yet." when empty. Implemented in app/page.tsx; not force-triggered live because
+  the seed data contains unused seats.
+- Loading mode: app/loading.tsx shows "Loading your seats…" while the page loads.
+- Error mode: load failure shows "We couldn't load your seats. Please try again."
+  with a Try again link; save failure shows "We couldn't save that — nothing was
+  changed. Please try again." Invalid, tagged (new joiner / on leave) or already
+  reclaimed actions are rejected server-side. No stack traces or technical details
+  are shown to Maya.
+
+Publish checks:
+- Live link: https://seat-reclaim.vercel.app — verified by fetching production
+  (health + seats + homepage) on 2026-12-09.
+- Incognito: no sign-in anywhere; all state is server-side in Supabase, no
+  browser local storage. Verified logged-out fetches work.
+- Mobile: mobile-first layout; user checked on a real phone on 2026-12-09 —
+  all working.
+- Actions persist: nudge/reclaim tested locally and live — saved to the Supabase
+  actions table and still correct after refresh/re-read. Test rows removed;
+  actions taken by the user during checking remain as real data.
+- Rule test: `npm test` — 8/8 pass (lib/seats.test.ts). `npm run lint` clean.
+  `npm run build` passes.
+- No secrets in repo: .env.local is untracked and gitignored; the Supabase secret
+  key is only read server-side (lib/supabaseServer.ts, imported by server code
+  only); Row Level Security is enabled on both Supabase tables.
 
 ---
 
@@ -105,3 +139,4 @@ No other success metrics.
 | 14 | 2026-12-09 | Success metrics are exactly two, no others added: (1) primary — £ reclaimed and X seats reclaimed before renewal; (2) secondary — nudged seats that become active again. | User decision ("those are the success metrics don't add anything else"). | Decided |
 | 15 | 2026-12-09 | Nudged seats that become active again stay visible in the Nudged section flagged "Active again" (days since nudged still shown), rather than disappearing into the collapsed Active table. Once active (4+ activities) they stop counting in money at risk / X unused, count as active in the vendor chart, and also show in the Active table by bracket. Seed data includes 1-2 already-nudged now-active seats so the secondary metric is visible on load. | User approval ("okay cool"). | Decided |
 | 16 | 2026-12-09 | Build go-ahead: build all 3 slices, replace the Supabase tables with the dry-run-3 schema + seed, redeploy on Vercel working in incognito and on mobile, every action saved to the Supabase actions table. | User instruction. Incognito-safe means server-side data only, no browser-localStorage state. | Decided |
+| 17 | 2026-12-09 | Wrap-up: publish checks + empty/loading/error states recorded in this product note, README added, final repo checks run. Build declared finished. | User instruction after confirming the live site works on their phone. | Decided |
