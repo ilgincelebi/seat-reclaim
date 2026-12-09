@@ -28,13 +28,13 @@ works on a phone.
 Production-ready: actions survive refresh/restart; inputs checked, no secrets in repo;
 errors handled gracefully (no stack traces); at least one test on the "unused" rule.
 
-## Open product decisions (to be made in Frame, logged in product_note.md)
+## Product decisions (from Frame, logged in product_note.md)
 
-- What counts as "unused" (14 days? 30 days? barely used?)
-- What Maya can do with an idle seat (reclaim / nudge / ask manager / wait)
-- Edge cases: new joiners, people on leave, rare-but-important users
-- What she sees first, and how much money is at stake
-- How we know it helped (success metric)
+- What counts as "unused": activities in last 21 days — 0 unused, 1-3 barely used, 4+ active
+- What Maya can do with an idle seat: nudge or reclaim seat, on both unused and barely used seats
+- Edge cases: new joiners / on leave show their bracket + tag in the normal tables, no own section, never counted in headline stats or £ figures
+- What she sees first: 1 main stat (£ money at risk, unused only) + 3 following stats (£X reclaimed by X seats, X unused, Y barely used), then to-review, nudged, reclaimed, active (collapsed), vendor chart
+- How we know it helped: £ / seats reclaimed before renewal (primary); nudged seats that become active again (secondary). No other metrics.
 
 ## Working session rules
 
@@ -95,10 +95,24 @@ Context: Maya has 15 minutes a week. The main screen is the product. Brief's bar
 clear in 10 seconds, one focal point, works on a phone.
 
 Task:
-- One main screen listing seats, clearly marking which look unused.
-- The one thing she sees first (decided in Frame — e.g. money at stake) is at the top.
-- Plain words, no jargon.
-- Empty state designed (what she sees when nothing is idle).
+- One main screen, top to bottom (proposed in Frame, gaps still to confirm):
+  1. Main stat (1): £ money at risk, by X unused seats. Unused only (0 activities) —
+     barely used is not counted in the £ figure.
+  2. Following stats (3): £X reclaimed (by X reclaimed seats); X unused; Y barely used.
+  3. "To review" table: unused and barely used seats not yet nudged.
+  4. Nudged section: nudged seats, with days since nudged. Nudged seats leave the
+     to-review table but still count in money at risk / X unused while unused.
+  5. Reclaimed table: reclaimed seats (before the active table).
+  6. Active table, collapsed by default.
+  7. Horizontal stacked bar chart: vendor breakdown (Claude / OpenAI / Copilot), each
+     vendor split into on leave, new joiner, unused, barely used, active.
+- Plain words, no jargon. Numbers labelled, not colour-only (works on a phone).
+- New joiner / on leave seats sit in the normal tables by bracket with an extra tag,
+  no section of their own; they never count in headline stats or £ figures.
+- Empty state: zero counted unused seats shows £0 money at risk plus "No unused
+  seats right now" in the to-review area; barely used seats still shown for review.
+  Error state: plain-language messages only ("We couldn't load your seats..." /
+  "We couldn't save that — nothing was changed..."), no stack traces.
 
 Constraints:
 - Mobile-first responsive, thumb-friendly.
@@ -111,12 +125,13 @@ tell which seats look unused within 10 seconds; empty state renders when no seat
 ### Slice 3 — The action, saved for real
 
 Context: "Tell me whose, and what to do about it." The brief: she can do something
-about an idle seat, and what she did is saved (survives refresh). Actions available
-decided in Frame (e.g. reclaim / nudge / keep with a note).
+about an idle seat, and what she did is saved (survives refresh). Decided in Frame:
+Maya can nudge or reclaim the seat.
 
 Task:
 - Actions table: seat_id, action, note, taken_at.
-- On an idle seat, Maya can take the chosen action(s), with an optional note.
+- On an idle seat, Maya can nudge the person or reclaim the seat, with an optional note.
+  Both actions are available on both unused and barely used seats.
 - The action is saved to the database and reflected on the main screen.
 - Error handled gracefully if the save fails.
 
