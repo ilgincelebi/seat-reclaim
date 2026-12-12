@@ -6,10 +6,10 @@ import type { ActionType } from "@/lib/seats";
 
 export default function SeatActions({
   seatId,
-  mode = "full",
+  reclaimEnabled = false,
 }: {
   seatId: string;
-  mode?: "full" | "reclaimOnly";
+  reclaimEnabled?: boolean;
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
@@ -51,12 +51,16 @@ export default function SeatActions({
         className="note-input"
       />
       <div className="actions-buttons">
-        {mode === "full" && (
-          <button type="button" className="btn btn-secondary" disabled={busy !== null} onClick={() => submit("nudge")}>
-            {busy === "nudge" ? "Saving…" : "Nudge"}
-          </button>
-        )}
-        <button type="button" className="btn btn-primary" disabled={busy !== null} onClick={() => submit("reclaim")}>
+        <button type="button" className="btn btn-secondary" disabled={busy !== null} onClick={() => submit("nudge")}>
+          {busy === "nudge" ? "Saving…" : "Nudge"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy !== null || !reclaimEnabled}
+          title={reclaimEnabled ? undefined : "Nudge first. Reclaim unlocks after a nudge with no activity since."}
+          onClick={() => submit("reclaim")}
+        >
           {busy === "reclaim" ? "Saving…" : "Reclaim seat"}
         </button>
       </div>

@@ -299,3 +299,159 @@ details .table-wrap {
     font-size: 2rem;
   }
 }
+
+/* Slice B: headline, vendor breakdown, seat table. Mobile first: cards by default, table from 640px. */
+.main-stat .per {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.btn-light {
+  margin-top: 14px;
+  background: #fff;
+  color: #17202b;
+  width: 100%;
+}
+
+.bucket-idle {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+details.group {
+  margin-top: 12px;
+}
+
+.pill-reclaimed {
+  background: #e2f5e9;
+  color: #14663a;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.stat-row .stat-card .value {
+  font-size: 1.15rem;
+}
+
+.vendor-lines {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.vendor-lines li {
+  background: #fff;
+  border: 1px solid #dde3ea;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+
+.vendor-table {
+  display: none;
+}
+
+.seat-table,
+.vendor-table {
+  min-width: 0;
+}
+
+.seat-table thead {
+  display: none;
+}
+
+.seat-table tbody tr {
+  display: block;
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.seat-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.seat-table td {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border: none;
+  padding: 4px 0;
+  text-align: right;
+}
+
+.seat-table td::before {
+  content: attr(data-label);
+  color: #5b6b7c;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding-top: 2px;
+}
+
+.seat-table td.cell-actions {
+  display: block;
+  text-align: left;
+}
+
+.seat-table td.cell-actions::before {
+  content: none;
+}
+
+.seat-table td.cell-actions .actions-buttons .btn {
+  flex: 1 1 140px;
+}
+
+@media (min-width: 640px) {
+  .vendor-lines {
+    display: none;
+  }
+
+  .vendor-table {
+    display: table;
+    min-width: 620px;
+  }
+
+  .seat-table {
+    min-width: 620px;
+  }
+
+  .seat-table thead {
+    display: table-header-group;
+  }
+
+  .seat-table tbody tr {
+    display: table-row;
+    padding: 0;
+  }
+
+  .seat-table td {
+    display: table-cell;
+    text-align: left;
+    border-bottom: 1px solid #edf0f4;
+    padding: 10px 12px;
+  }
+
+  .seat-table td::before {
+    content: none;
+  }
+
+  .seat-table td.cell-actions {
+    display: table-cell;
+  }
+
+  .btn-light {
+    width: auto;
+  }
+}
